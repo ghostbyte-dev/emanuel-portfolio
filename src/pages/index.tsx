@@ -9,8 +9,13 @@ import {
 } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 import ProjectPopup from "@/components/projectPopup";
+import VernissageLogo from "@/components/vernissageLogo";
 
 const inter = Inter({ subsets: ["latin"] });
+
+// Portraits to rotate through (files in public/images), ideally square.
+const portraits = ["/images/me.jpg", "/images/me_bergen.jpg"];
+const portraitIntervalMs = 7000;
 
 export default function Home() {
   const randomChars =
@@ -18,6 +23,10 @@ export default function Home() {
   const instagramNameFinished = "@hiebeler05";
   const [instagramName, setInstagramName] = useState<string>(
     instagramNameFinished
+  );
+  const vernissageNameFinished = "@hiebeler05";
+  const [vernissageName, setVernissageName] = useState<string>(
+    vernissageNameFinished
   );
   const githubNameFinished = "Hiebeler";
   const [githubName, setGithubName] = useState<string>(githubNameFinished);
@@ -36,6 +45,16 @@ export default function Home() {
   const [kommiuniti, setKommiuniti] = useState<string>("");
   const [kommiunitiPopupOpen, setKommiunitiPopupOpen] =
     useState<Boolean>(false);
+  const [portraitIndex, setPortraitIndex] = useState<number>(0);
+
+  useEffect(() => {
+    if (portraits.length < 2) return;
+    const interval = setInterval(
+      () => setPortraitIndex((index) => (index + 1) % portraits.length),
+      portraitIntervalMs
+    );
+    return () => clearInterval(interval);
+  }, []);
 
   useEffect(() => {
     AgeFinished = getAge().toString() + " years";
@@ -46,6 +65,7 @@ export default function Home() {
     randomTextAnimation(emailFinished, setEmail);
     randomTextAnimation(residenceFinished, setResidence);
     randomTextAnimation(instagramNameFinished, setInstagramName);
+    randomTextAnimation(vernissageNameFinished, setVernissageName);
     randomTextAnimation(githubNameFinished, setGithubName);
     randomTextAnimation(pixelixFinished, setPixelix);
     randomTextAnimation(kommiunitiFinished, setKommiuniti);
@@ -167,6 +187,28 @@ export default function Home() {
               &nbsp;&nbsp;
               <span className="text-secondary">&lt;</span>
               <span className="text-primary">
+                <VernissageLogo className="inline" />
+              </span>
+              <span className="text-secondary">&gt;</span>
+              <a
+                className="hover:cursor-pointer hover:underline"
+                href="https://vernissage.photos/@hiebeler05"
+                onMouseEnter={() =>
+                  randomTextAnimation(vernissageNameFinished, setVernissageName)
+                }
+              >
+                {vernissageName}
+              </a>
+              <span className="text-secondary">&lt;/</span>
+              <span className="text-primary">
+                <VernissageLogo className="inline" />
+              </span>
+              <span className="text-secondary">&gt;</span>
+            </p>
+            <p>
+              &nbsp;&nbsp;
+              <span className="text-secondary">&lt;</span>
+              <span className="text-primary">
                 <GithubLogo className="inline" />
               </span>
               <span className="text-secondary">&gt;</span>
@@ -241,12 +283,17 @@ export default function Home() {
         </div>
         <div className="basis-full xl:basis-2/5 xl:mt-0 mt-10 xl:max-h-[100%] max-h-[80%] flex items-center pb-10 md:pb-0">
           <div className="w-3/5 lg:w-3/5 xl:w-4/5 h-full relative mx-auto ">
-            <Image
-              className="absolute !top-1/2 -translate-y-1/2 object-contain rounded-lg !h-min max-h-full grayscale rotate-3"
-              fill
-              src={"/images/me.jpg"}
-              alt=""
-            />
+            {portraits.map((src, index) => (
+              <Image
+                key={src}
+                className={`absolute !top-1/2 -translate-y-1/2 object-contain rounded-lg !h-min max-h-full rotate-3 transition-opacity duration-1000 ${index === portraitIndex ? "opacity-100" : "opacity-0"
+                  }`}
+                fill
+                loading="eager"
+                src={src}
+                alt=""
+              />
+            ))}
           </div>
         </div>
         {pixelixPopupOpen ? (
@@ -255,9 +302,9 @@ export default function Home() {
             description="Pixelix is a user-friendly Android client for Pixelfed, a fediverse platform dedicated to photo sharing. With Pixelix, users can effortlessly access their Pixelfed accounts, upload photos, and browse posts, providing a seamless and enjoyable experience."
             logoPath={"/images/pixelix_logo.webp"}
             programmingLanguages={[
-              {link: "https://www.android.com/", imagePath: "/images/android.svg"},
-              {link: "https://developer.android.com/develop/ui/compose", imagePath: "/images/jetpack_compose_logo.png"},
-              {link: "https://kotlinlang.org/", imagePath: "/images/kotlin.svg"},
+              { link: "https://www.android.com/", imagePath: "/images/android.svg" },
+              { link: "https://developer.android.com/develop/ui/compose", imagePath: "/images/jetpack_compose_logo.png" },
+              { link: "https://kotlinlang.org/", imagePath: "/images/kotlin.svg" },
             ]}
             website="https://pixelix.vercel.app"
             github={["https://github.com/daniebeler/pixelix"]}
@@ -273,9 +320,9 @@ export default function Home() {
             description="Kommiuniti is a web app designed to streamline community management. You can assign and manage tasks such as cooking and cleaning, ensuring everyone knows their responsibilities. The app features a collective shopping list that keeps all community members informed about needed items. Additionally, Kommiuniti includes a debt manager to easily track and manage communal finances."
             logoPath={"/images/kommiuniti_logo.svg"}
             programmingLanguages={[
-              {link: "https://nodejs.org", imagePath: "/images/nodeJs.svg"},
-              {link: "https://mariadb.org/", imagePath: "/images/mariaDb.svg"},
-              {link: "https://angular.io/", imagePath: "/images/angular.svg"},
+              { link: "https://nodejs.org", imagePath: "/images/nodeJs.svg" },
+              { link: "https://mariadb.org/", imagePath: "/images/mariaDb.svg" },
+              { link: "https://angular.io/", imagePath: "/images/angular.svg" },
             ]}
             website="https://kommiuniti.netlify.app/"
             github={["https://github.com/Hiebeler/Community-Frontend", "https://github.com/Hiebeler/Community-Backend"]}

@@ -4,4 +4,4 @@ const nextConfig = {
   output: "standalone",
 }
 
-modul.exports = nextConfig
+module.exports = nextConfig
